@@ -1,0 +1,141 @@
+            <!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login & Registrasi</title>
+    <style>
+        /* CSS sama seperti sebelumnya, tambahkan ini: */
+        .tab-container {
+            display: flex;
+            margin-bottom: 1.5rem;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            background: #f0f2f5;
+            color: #5f6368;
+            cursor: pointer;
+            border-radius: 4px 4px 0 0;
+        }
+        .tab-btn.active {
+            background: #1a73e8;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .success-message {
+            color: #2ecc71;
+            text-align: center;
+            margin-top: 1rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="tab-container">
+            <button class="tab-btn active" onclick="showTab('login')">Masuk</button>
+            <button class="tab-btn" onclick="showTab('register')">Daftar</button>
+        </div>
+
+        <!-- Tab Login -->
+        <div class="tab-content active" id="login">
+            <div class="input-group">
+                <label for="loginUser">Username</label>
+                <input type="text" id="loginUser" placeholder="Masukkan username">
+            </div>
+            <div class="input-group">
+                <label for="loginPass">Password</label>
+                <input type="password" id="loginPass" placeholder="Masukkan password">
+            </div>
+            <button class="login-btn" onclick="loginUser()">Masuk</button>
+            <div class="error-message" id="loginError">Username atau password salah!</div>
+        </div>
+
+        <!-- Tab Registrasi -->
+        <div class="tab-content" id="register">
+            <div class="input-group">
+                <label for="regUser">Username</label>
+                <input type="text" id="regUser" placeholder="Buat username">
+            </div>
+            <div class="input-group">
+                <label for="regPass">Password</label>
+                <input type="password" id="regPass" placeholder="Buat password">
+            </div>
+            <button class="login-btn" onclick="registerUser()">Daftar</button>
+            <div class="error-message" id="regError"></div>
+            <div class="success-message" id="regSuccess">Registrasi berhasil! Silakan login.</div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:5000/api/auth";
+
+        // Fungsi untuk mengganti tab
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-btn, .tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            document.querySelector(`.tab-btn[onclick="showTab('${tabName}')"]`).classList.add('active');
+            hideMessages();
+        }
+
+        // Sembunyikan pesan error/sukses
+        function hideMessages() {
+            document.querySelectorAll('.error-message, .success-message').forEach(el => el.style.display = 'none');
+        }
+
+        // Fungsi Registrasi
+        async function registerUser() {
+            hideMessages();
+            const username = document.getElementById('regUser').value;
+            const password = document.getElementById('regPass').value;
+
+            try {
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.message);
+                document.getElementById('regSuccess').style.display = 'block';
+                document.getElementById('regUser').value = '';
+                document.getElementById('regPass').value = '';
+            } catch (err) {
+                document.getElementById('regError').textContent = err.message;
+                document.getElementById('regError').style.display = 'block';
+            }
+        }
+
+        // Fungsi Login
+        async function loginUser() {
+            hideMessages();
+            const username = document.getElementById('loginUser').value;
+            const password = document.getElementById('loginPass').value;
+
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+
+                if (!response.ok) throw new Error(data.message);
+                alert("Login berhasil! Selamat datang :)");
+                // window.location.href = "beranda.html";
+            } catch (err) {
+                document.getElementById('loginError').textContent = err.message;
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
